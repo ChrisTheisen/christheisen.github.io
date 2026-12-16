@@ -639,4 +639,6 @@ onkeydown = (e) => {
 };
 
 
+registerSW();
+
 
