@@ -1,6 +1,17 @@
 //Not used too much, but here if a specific element needs to be referenced.
 const UIElement = {}; 
 
+function registerSW(){
+	const isHTTPS = window.location.protocol === "https:";
+
+	if (isHTTPS && 'serviceWorker' in navigator) {
+		window.addEventListener('load', () => {
+			navigator.serviceWorker.register('./sw.js')
+			.catch((err) => console.error('SW registration failed:', err));
+		});
+	}
+}
+
 function setElementText(element, text)  {
 	if(!element){return;}
 	if(text === 0){text = "0";}//silly js
@@ -279,7 +290,7 @@ function load() {
 		const data = JSON.parse(temp);
 		
 		game.osl = data.osl ?? 0;
-		game.story = data.story?.split(';') ?? 'INIT';
+		game.story = data.story?.split(';') ?? ['INIT'];
 		game.cc = data.cc ?? 0;
 		game.settings.c = data.s?.c ?? false;
 		game.settings.h = data.s?.h ?? false;
@@ -393,7 +404,7 @@ function save() {
 	data.s.ns = game.settings?.n?.s??6;
 	data.s.e = game.settings?.e??10;
 	data.cc = game.cc ?? 0;
-	data.story = game.story?.join(';') ?? 'INIT';
+	data.story = game.story?.join(';') ?? ['INIT'];
 
 	Object.entries(game.inventory.children).forEach(([key, value], index) => {
 		//has default values, don't save.
