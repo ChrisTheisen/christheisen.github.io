@@ -11,6 +11,9 @@ Bugs:
 
 
 TODO:
+
+	Convert to pwa
+
 X	Story:
 1		plot
 2				-Final story effected; something like: "Rival: 'I bet you cheated to beat me'" || "You: 'And I didn't even cheat!'"

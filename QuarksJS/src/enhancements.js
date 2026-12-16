@@ -173,7 +173,7 @@ Enhancements.prototype.render = function(parent){
 	const wrapper = createUIElement({parent: parent, cssClasses:['center'], style:{display:'table'}})
 
 	const head = createUIElement({parent: wrapper, cssClasses:['row']});
-	createUIElement({parent:head, cssClasses:['cell', 'help'], textContent:'(++)', title:'Upgrade this enhancement'});
+	createUIElement({parent:head, cssClasses:['cell', 'help'], textContent:'++', title:'Upgrade this enhancement'});
 	createUIElement({parent:head, cssClasses:['cell', 'help'], textContent:'Lvl', title:'Current Level'});
 	createUIElement({parent:head, cssClasses:['cell', 'help'], textContent:''});
 	createUIElement({parent:head, cssClasses:['cell', 'help'], textContent:'Type', title:'Enhancement Type'});

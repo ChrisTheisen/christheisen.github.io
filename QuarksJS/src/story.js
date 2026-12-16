@@ -36,8 +36,7 @@ const storyChapters = [
     {id:'MTL_1', n:'Making progress', t:T_MTL, v:64, s:['In order to continue making larger more complex items I need to continue to level up the base item synthesis.']},
     {id:'MTL_2', n:'Speeding up', t:T_MTL, v:256, s:['With this much throughput I\'ll have plenty of mass to work with.']},
     {id:'MTL_3', n:'Zoom Zoom', t:T_MTL, v:1024, s:['Is there a limit to these transmuters?']},
-//max level without cheating is 1025
-//TEST: this limit
+//max level I was able to get without cheating is 1025
     {id:'MTL_4', n:'Something isn\'t right here', t:T_MTL, v:2048, s:['Not sure how this happened. This seems bigger than it should be.']},
 
     {id:'OSL_0', n:'Scanner Lvl 1', t:T_OSL, v:2, s:['With this improved scanner I can start to discover larger items.']},
@@ -50,9 +49,9 @@ const storyChapters = [
     {id:'EB_1', n:'Quad Blasters', t:T_EB, v:4, s:['Mass output is now 4x, things are really speeding up now.']},
     {id:'EB_2', n:'Octo-speed', t:T_EB, v:8, s:['2**3 is even faster! Hardly need to manage the inputs anymore.']},
     {id:'EB_3', n:'4 Speed!', t:T_EB, v:16, s:['Every click gives so much output now Remitrom has no way of keeping up.']},
-    {id:'EB_4', n:'Zoom Zoom', t:T_EB, v:32, s:['At 32x output for each manual click makes my mass goals achievable.']},
-    {id:'EB_5', n:'Faster than fast', t:T_EB, v:64, s:['This mass is now growing so fast I can see some real potential here.']},
-    {id:'EB_6', n:'Turbo Dude', t:T_EB, v:128, s:['With an output multiplier over 100 I\'m solidly ahead of Remotrom now.']},
+    {id:'EB_4', n:'Turbo Dude', t:T_EB, v:32, s:['At 32x output for each manual click makes my mass goals achievable.']},
+    {id:'EB_5', n:'Faster than Max V.', t:T_EB, v:64, s:['This mass is now growing so fast I can see some real potential here.']},
+    {id:'EB_6', n:'Faster than a Teek', t:T_EB, v:128, s:['With an output multiplier over 100 I\'m solidly ahead of Remotrom now.']},
     {id:'EB_7', n:'Minimum Effort', t:T_EB, v:256, s:['At 256x output I\'ll get to a full galaxy size quick as a whip.']},
 ];
 
