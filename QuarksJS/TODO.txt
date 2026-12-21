@@ -12,7 +12,19 @@ Bugs:
 
 TODO:
 
-	Convert to pwa
+	Create a map of item
+		-2-4 steps up
+		-0-2 steps down
+		ψ/Ψ character button
+		Link on item
+		modal
+		95vh
+		95vw
+		svg
+		scroll overflow
+		diamond transmuter
+		rectanle input
+
 
 X	Story:
 1		plot

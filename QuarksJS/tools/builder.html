@@ -8,12 +8,12 @@
 </head>
 <body>
     <h1>QuarksJS Data Builder</h1>
-    <p>Tool for creating new items, recipes, and data entries for the QuarksJS game</p>
+    <p>Tool for creating new items, recipes, and group entries for the QuarksJS game</p>
 
         <div class="tabs">
             <button class="tab active" onclick="showTab('items')">Items</button>
             <button class="tab" onclick="showTab('recipes')">Recipes</button>
-            <button class="tab" onclick="showTab('data')">Data Groups</button>
+            <button class="tab" onclick="showTab('group')">Data Groups</button>
         </div>
     <div class="container">
         <div class="calculator">
@@ -127,29 +127,29 @@
             </div>
 
             <!-- Data Groups Tab -->
-            <div id="data" class="tab-content">
+            <div id="group" class="tab-content">
                 <h2>Create New Data Group</h2>
-                <form id="dataForm">
+                <form id="groupForm">
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="dataId">Group ID:</label>
+                            <label for="groupId">Group ID:</label>
                             <div style="display: flex; gap: 5px;">
-                                <input type="text" id="dataId" placeholder="e.g., 'm_30'" maxlength="10" style="flex: 1;">
-                                <button type="button" class="btn btn-secondary" onclick="autoFillId('data')" style="padding: 8px 12px; font-size: 12px;">Auto</button>
+                                <input type="text" id="groupId" placeholder="e.g., 'm_30'" maxlength="10" style="flex: 1;">
+                                <button type="button" class="btn btn-secondary" onclick="autoFillId('groups')" style="padding: 8px 12px; font-size: 12px;">Auto</button>
                             </div>
                             <div class="help-text">Unique group identifier (use m_ prefix)</div>
                         </div>
                         <div class="form-group">
-                            <label for="dataName">Group Name:</label>
-                            <input type="text" id="dataName" placeholder="e.g., 'New Materials'" maxlength="50">
+                            <label for="groupName">Group Name:</label>
+                            <input type="text" id="groupName" placeholder="e.g., 'New Materials'" maxlength="50">
                             <div class="help-text">Display name for the group</div>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="dataUnlocked">Initially Unlocked:</label>
-                            <select id="dataUnlocked">
+                            <label for="groupUnlocked">Initially Unlocked:</label>
+                            <select id="groupUnlocked">
                                 <option value="false">No (default)</option>
                                 <option value="true">Yes</option>
                             </select>
@@ -157,20 +157,14 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="dataInfo">Info Text (optional):</label>
-                        <textarea id="dataInfo" rows="3" placeholder="Educational or gameplay information about this group..."></textarea>
+                        <label for="groupInfo">Info Text (optional):</label>
+                        <textarea id="groupInfo" rows="3" placeholder="Educational or gameplay information about this group..."></textarea>
                         <div class="help-text">Array of info strings (separate multiple entries with |)</div>
                     </div>
 
                     <div class="form-group">
                         <label>Child Items/Groups:</label>
-                        <div id="dataChildren" class="recipe-items">
-                            <div class="recipe-item">
-                                <select class="data-child-selector">
-                                    <option value="">Select item or group...</option>
-                                </select>
-                                <button type="button" class="btn btn-danger" onclick="removeRecipeItem(this)">Remove</button>
-                            </div>
+                        <div id="groupChildren" class="recipe-items">
                         </div>
                         <button type="button" class="btn btn-secondary" onclick="addDataChild()">Add Child</button>
                     </div>
@@ -179,7 +173,7 @@
                     <button type="button" class="btn btn-secondary" onclick="clearDataForm()">Clear Form</button>
                 </form>
 
-                <div id="dataOutput" class="output" style="display: none;"></div>
+                <div id="groupOutput" class="output" style="display: none;"></div>
             </div>
         </div>
 
@@ -191,6 +185,7 @@
     <script src="../src/recipes.js"></script>
     <script src="../src/data.js"></script>
     <script src="builder.js"></script>
+    <!-- -->
     
 </body>
 </html>

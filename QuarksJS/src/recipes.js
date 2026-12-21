@@ -465,5 +465,5 @@ const recipes = [
 	
 //human industrial Trains
 	{id:'r_7d', i:[{f:items.hardwoodChip, a:2500}], o:[{f:items.railTie, a:1}]},
-	
+{id:'r_7e', i:[{f:items.Ca40, a:1}, {f:items.C12, a:1}, {f:items.O16, a:3}], o:[{f:items.calciumCarbonate, a:1}]},
 ];

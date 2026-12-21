@@ -136,7 +136,7 @@ function toBase64(input, sigFigs=15){
 function toBase(input, base, sigFigs){
     if(base === 12){return toDozenal(Number(input));}
     if(base === 64){return toBase64(Number(input), sigFigs);}
-    if(base < 2 || base > 36) { throw new RangeError("base must be between 2 and 36"); }
+    if(base < 2 || base > 36) { throw new RangeError("base must be either between 2 and 36 or 64"); }
     return input.toString(base).toUpperCase();
 }
 

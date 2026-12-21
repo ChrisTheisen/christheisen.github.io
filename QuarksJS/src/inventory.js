@@ -220,7 +220,7 @@ InventoryItem.prototype.renderCreate2 = function(parent){
 	const alert = createUIElement({parent: parent});
 	this.content.w = alert;
 	
-	createUIElement({parent:alert, textContent:"Spoiler Alert: This will show all items this item is a component for; including ones you have not unlocked yet."});
+	createUIElement({parent:alert, textContent:"Spoiler Alert: This will show all items this item is a component for; including ones you have not yet unlocked."});
 	createUIElement({type:'button', cssClasses:['circleButton', 'goto'], parent:alert, textContent:'✔', title:'Accept',
 		onclick:() => {this.q = true; this.update();}});
 	

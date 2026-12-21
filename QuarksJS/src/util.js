@@ -64,7 +64,22 @@ function createUIElement({type='div', id=null, parent=null, cssClasses=[], style
 	return e;
 }
 function createInfoElement({title=null, parent=null}){
-	return createUIElement({type: 'span', parent: parent, title:title, cssClasses:['help', 'i'], textContent:'i' });
+	const output = createUIElement({type: 'span', parent: parent, cssClasses:['help', 'i'], textContent:'i' });
+	const ttw = document.getElementById('tooltipWrapper');
+	const ttt = document.getElementById('tooltipText');
+	output.addEventListener('click', () => {
+		const iRect = output.getBoundingClientRect();
+		ttw.classList.toggle('hide');
+
+		setElementText(ttt, title);
+		tttRect = ttt.getBoundingClientRect();
+		ttt.style.top=`${Math.max(10, iRect.top - tttRect.height - 10)}px`;
+	});
+	return output;
+}
+function hideInfo(){
+	const ttw = document.getElementById('tooltipWrapper');
+	ttw.classList.add('hide');
 }
 
 function addUIEventListener(element, func, event='click'){
