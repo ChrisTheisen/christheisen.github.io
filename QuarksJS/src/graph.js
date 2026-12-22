@@ -6,6 +6,7 @@ function hideGraph(){
 }
 
 function showGraph(itemID){
+    console.log('SHOWGRAPH', itemID);
     const gw = getUIElement('graphWrapper');
     gw.classList.remove('hide');
 
@@ -45,8 +46,8 @@ graph.prototype.init = function(){
     this.getUp(this.item, this.up-1);
     this.getDown(this.item, 0);
 
-    for(let i=0;i<this.rows;i++){
-        if(this.sources[i].length === 0){
+    for(let i=0;i<=this.rows;i++){
+        if(this.sources[i]?.length === 0){
             delete this.sources[i];
             this.rows--;
             if(i<this.up){this.up--;}
@@ -61,8 +62,6 @@ graph.prototype.init = function(){
     this.svg.setAttribute('viewBox', `0 0 ${this.canvasW} 1000`);
 
     this.rowH = 1000 / (this.rows*2);
-
-    console.log(this);
 }
 
 graph.prototype.generateGraph = function(){
@@ -81,14 +80,23 @@ graph.prototype.drawItemRow = function(row, key){
     const step = this.canvasW / (len * 1.2);
     const w = step * .8;
     const y = (row * 2) * this.rowH + this.rowH/2
-    const c = row < this.up ? '#0065FF' : '#FFFFFF';
 
     for(let i=0; i<len;i++){
         const x = i*step + w*.1;
 
+        console.log(game.inventory.children[this.sources[key][i]].f.id, this.item.id, this.item);
         const text = game.inventory.children[this.sources[key][i]].f.n;
-        this.createRect(x, y, w, this.rowH, c);
-        this.createText(x+(w / 2), y + (this.rowH/2), text, c);
+        const c = game.inventory.children[this.sources[key][i]].f.id !== this.item.f.id ? '#0065FF' : '#FFFFFF';
+        const r = this.createRect(x, y, w, this.rowH, c);
+        const t = this.createText(x+(w / 2), y + (this.rowH/2), text, c);
+
+        r.id = `graph_rect_${game.inventory.children[this.sources[key][i]].f.id}`;
+        r.style.cursor = 'pointer';
+        addUIEventListener(r, () => showGraph(game.inventory.children[this.sources[key][i]].f.id));
+        t.id = `graph_text_${game.inventory.children[this.sources[key][i]].f.id}`;
+        t.style.cursor = 'pointer';
+        addUIEventListener(t, () => showGraph(game.inventory.children[this.sources[key][i]].f.id));
+
     };
 }
 
