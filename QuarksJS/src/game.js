@@ -327,6 +327,7 @@ function startGame(){
 	window.addEventListener("beforeunload", saveBeforeUnload);
 	game.clock.start();
 	game.clock.toggleTabs();
+	game.map = new graph();
 	game.intro();
 }
 

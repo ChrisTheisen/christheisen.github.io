@@ -133,6 +133,10 @@ InventoryItem.prototype.renderCreate = function(parent){
 		style:{margin:'auto',display:'flex'}
 		});
 	
+	createUIElement({type:'button', parent:info,
+		cssClasses:['circleButton', 'graphBtn'], textContent:'Ψ', title:'Goto Item',
+		onclick:() => showGraph(this.f.id)});
+
 	createUIElement({parent: info, cssClasses:['nowrap','itemInfo'], textContent:`Name:${this.f.n}`});
 	const s = createUIElement({parent: info, cssClasses:['nowrap','flex','itemInfo']});
 	createUIElement({type:'span', parent: s, textContent:'Symbol:'})

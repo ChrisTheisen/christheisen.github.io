@@ -21,8 +21,11 @@ TODO:
 		95vw
 		svg
 		scroll overflow
-		diamond transmuter
-		rectanle input
+		rectangle item
+			Transmuter area:
+				required for item: white border
+				additional output: blue border
+		diamond for starting item
 
 
 X	Story:
