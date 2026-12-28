@@ -7,6 +7,7 @@
 	--bg5: #222222;
 	--bg6: #091233;
 	--bg7: #22222299;
+	--bg8: #000822;
 	--c0: #FFFFFF;
 	--c1: #AAAAAA;
 	--c2: #555555;
@@ -80,6 +81,10 @@ hr {
 ::backdrop {
 	background-color: var(--bg5);
 	opacity: .5;
+}
+
+.floatRight{
+	float:right;
 }
 
 .gameWrapper{
@@ -581,6 +586,14 @@ hr {
 	background-color: var(--bg1);
 	left: 20vw;
 	width: 60vw;
+}
+
+.graphRecipe{
+	border: solid 2px var(--c4);
+	position:fixed;
+	bottom:0;
+	left: 10px;
+	background-color: var(--bg8);
 }
 
 .graphControlsWrapper{

@@ -12,20 +12,14 @@ Bugs:
 
 TODO:
 	Create a map of item
-		-2-4 steps up
-		-0-2 steps down
-		ψ/Ψ character button
-		Link on item
-		modal
-		95vh
-		95vw
-		svg
-		scroll overflow
-		rectangle item
-			Transmuter area:
-				required for item: white border
-				additional output: blue border
-		diamond for starting item
+		Since AMT: # is always in the same spot for multiple the text overlaps
+			Figure out a way to shift. (ask AI)
+				Possibly mid, -1, +1, -2, +2 positions.
+				Still won't fix when 5+ to/from single item.
+					Possibly group by Amt: #?
+						More complicated but would reduce issues.
+
+
 
 
 X	Story:

@@ -62,7 +62,7 @@
 		<div id='graphWrapper' class='hide fullModalWrapper'>
 			<div id='graphControlsWrapper' class='graphControlsWrapper'>
 				<label>Levels Up</label><input id='graphUp' type='number' min='2' max='6' value='2'/>
-				<label>Levels Down</label><input id='graphDown' type='number' min='0' max='2' value='0'/>
+				<label>Show Down</label><input id='graphDown' type='checkbox'/>
 				<button onclick='updateGraph();'>Update Graph</button>
 				<button onclick='hideGraph();'>X</button>
 			</div>
@@ -70,6 +70,10 @@
 			<div id='graphArea' class='graphArea'>
 				<svg id='graph' width='100%' height='100%' viewBox='0 0 1000 1000' xmlns="http://www.w3.org/2000/svg">
 				</svg>
+			</div>
+			<div id='graphRecipeWrapper' class='graphRecipe center hide'>
+				<button onclick='hideRecipe();' class='floatRight'>X</button>
+				<div id='graphRecipe'></div>
 			</div>
 		</div>
 		<div id='contextHelpArea' class='hide contextHelpArea'>

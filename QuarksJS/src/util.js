@@ -81,6 +81,10 @@ function hideInfo(){
 	const ttw = document.getElementById('tooltipWrapper');
 	ttw.classList.add('hide');
 }
+function hideRecipe(e){
+	const grw = document.getElementById('graphRecipeWrapper');
+	grw.classList.add('hide');
+}
 
 function addUIEventListener(element, func, event='click'){
 	if(element === null || func === null){ return; }
