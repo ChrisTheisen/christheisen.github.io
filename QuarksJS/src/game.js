@@ -270,6 +270,9 @@ Game.prototype.intro = function(){
 function buildUI(){
 	const root = getUIElement('nav');
 	game.menu = new Menu(null, root, tabs);
+
+	const area = getUIElement('graphArea');
+	enableAreaDragScroll(area);
 }
 
 function startGame(){
@@ -327,6 +330,7 @@ function startGame(){
 	window.addEventListener("beforeunload", saveBeforeUnload);
 	game.clock.start();
 	game.clock.toggleTabs();
+	game.map = new graph();
 	game.intro();
 }
 
@@ -335,8 +339,6 @@ function startWelcome(){
 }
 
 function begin(){
-
-	
 	// Add animation class to trigger the effect
 	const btn = getUIElement('btnWelcome')
 	btn.classList.add('btnWelcome-animate');

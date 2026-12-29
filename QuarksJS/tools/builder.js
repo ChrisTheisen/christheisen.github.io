@@ -1,182 +1,115 @@
 // Known items list (populated from existing items)
-const knownItems = {};
-const knownDataGroups = {};
 const existingIds = {
     items: new Set(),
     recipes: new Set(),
-    data: new Set()
+    groups: new Set()
 };
+const groups = new Set();
 
-// Initialize with items dynamically loaded from the actual codebase
-function initializeKnownItems() {
-    // knownItems will be populated from directly included JavaScript objects
-    // No parsing needed - direct object access
-}
-
-// Load existing items from the included items.js object
+// Load existing items from the included items.js array
 function loadExistingItems() {
     try {
         existingIds.items.clear();
-        // Clear known items to repopulate from source
-        Object.keys(knownItems).forEach(key => delete knownItems[key]);
 
-        // Check if items object is available (from included items.js)
-        if (typeof items !== 'undefined') {
-            // Direct access to items object - much more reliable
-            Object.values(items).forEach(item => {
-                if (item.id && item.n) {
-                    existingIds.items.add(item.id);
-                    knownItems[item.id] = item.n;
-                }
-            });
-
-            console.log(`Successfully loaded ${existingIds.items.size} existing items with names from items object`);
-        } else {
-            console.warn('items object not found - items.js may not be loaded');
-            loadFallbackItems();
-        }
-
+        Object.values(items).forEach(x => {
+            if(existingIds.items.has(x.id)){console.warn('DUPLICATE ITEM:' + x.id);}
+            existingIds.items.add(x.id)
+        });
+        console.log(`Successfully loaded ${existingIds.items.size} existing recipe IDs from recipes array`);
     } catch (error) {
-        console.error('Failed to load items from included items.js:', error);
+        console.error('Failed to load recipes from included recipes.js:', error);
     }
 }
+
 
 // Load existing recipes from the included recipes.js array
 function loadExistingRecipes() {
     try {
         existingIds.recipes.clear();
 
-        // Check if recipes array is available (from included recipes.js)
-        if (typeof recipes !== 'undefined' && Array.isArray(recipes)) {
-            // Direct access to recipes array - much more reliable
-            recipes.forEach(recipe => {
-                if (recipe.id) {
-                    existingIds.recipes.add(recipe.id);
-                }
-            });
-
-            console.log(`Successfully loaded ${existingIds.recipes.size} existing recipe IDs from recipes array`);
-        } else {
-            console.warn('recipes array not found - recipes.js may not be loaded');
-            loadFallbackRecipes();
-        }
-
+        recipes.forEach(x => {
+            if(existingIds.recipes.has(x.id)){console.warn('DUPLICATE RECIPE:' + x);}
+            existingIds.recipes.add(x.id)
+        });
+        console.log(`Successfully loaded ${existingIds.recipes.size} existing recipe IDs from recipes array`);
     } catch (error) {
         console.error('Failed to load recipes from included recipes.js:', error);
-        loadFallbackRecipes();
     }
 }
 
-function loadFallbackRecipes() {
-    // Add basic known recipe IDs to prevent conflicts
-    const basicRecipeIds = ['r_0','r_1','r_2','r_3','r_4','r_5','r_a','r_b','r_c'];
-    basicRecipeIds.forEach(id => existingIds.recipes.add(id));
-    console.log(`Loaded ${basicRecipeIds.length} fallback recipe IDs`);
-}
 
-// Load existing data groups from the included data.js variables
+/*
+ * KNOWN DUPLICATE ROUTES:
+ * m_2V:
+    * Path 1 (direct): M_0 → human (M_d) → woodHuman (m_2W) → paper (m_2V)
+    * Path 2 (via industrial): M_0 → human (M_d) → industrial (m_2Y) → paperMaking (m_2X) → paper (m_2V)
+ *
+ *
+ */
+
+// Load existing groups from the included data.js variables
 function loadExistingDataGroups() {
     try {
-        existingIds.data.clear();
+        existingIds.groups.clear();
 
-        // data.js exports individual constants, so we need to check for common data group variables
-        // Look for variables in global scope that match data group patterns
-        let dataGroupCount = 0;
-
-        // Check common data group variable names that might exist
-        const potentialDataGroups = ['subatomic', 'atoms', 'molecules', 'materials', 'tools', 'structures'];
-        potentialDataGroups.forEach(groupName => {
-            if (typeof window[groupName] !== 'undefined' && window[groupName].id) {
-                existingIds.data.add(window[groupName].id);
-                dataGroupCount++;
-            }
-        });
-
-        // If we can't find specific data groups, scan global variables for objects with 'id' that start with 'm_'
-        for (let prop in window) {
-            try {
-                const obj = window[prop];
-                if (obj && typeof obj === 'object' && obj.id && typeof obj.id === 'string' && obj.id.startsWith('m_')) {
-                    existingIds.data.add(obj.id);
-                    dataGroupCount++;
-                }
-            } catch (e) {
-                // Skip properties we can't access
-            }
-        }
-
-        console.log(`Successfully loaded ${dataGroupCount} existing data group IDs from data.js variables`);
-        if (dataGroupCount === 0) {
-            console.warn('No data group variables found - using fallback');
-            loadFallbackDataGroups();
-        }
+        tabs.forEach(x => loadDataGroup(x));
+        console.log(`Successfully loaded ${existingIds.groups.size} existing group IDs from data.js variables`);
 
     } catch (error) {
-        console.error('Failed to load data groups from included data.js:', error);
-        loadFallbackDataGroups();
+        console.error('Failed to load groups from included data.js:', error);
     }
 }
 
-function loadFallbackDataGroups() {
-    // Add basic known data group IDs to prevent conflicts
-    const basicDataIds = ['m_0','m_1','m_2','m_3','m_30','m_31','m_33'];
-    basicDataIds.forEach(id => existingIds.data.add(id));
-    console.log(`Loaded ${basicDataIds.length} fallback data group IDs`);
+function loadDataGroup(group){
+    try{
+        if(group.id.startsWith('m_')){
+            if(existingIds.groups.has(group.id)){console.warn('POSSIBLE DUPLICATE GROUP:' + group.id);}
+            existingIds.groups.add(group.id);
+            groups.add(group.n);
+        }
+        if(group.c?.length){
+            group.c.forEach(x => loadDataGroup(x));
+        }
+    } catch (error) {
+        console.error('Failed to load group from included data.js:', group, error);
+    }
+}
+
+//Takes in a number and converts to base62 QuarksJS id style
+function getId(x){
+    // QuarksJS ID pattern: 0-9, a-z, A-Z, then 10-19, 1a-1z, 1A-1Z, 20-29, 2a-2z, 2A-2Z, etc.
+    const chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    let output = '';
+    while(x >= 62){
+            output += chars[x%chars.length];
+            x = Math.floor(x/chars.length);
+    }
+    output += chars[x];
+    return output.split('').reverse().join('');
 }
 
 // Generate next available ID following QuarksJS pattern
 function getNextAvailableId(type) {
     const existingSet = existingIds[type];
-    const prefix = type === 'recipes' ? 'r_' : (type === 'data' ? 'm_' : '');
+    const prefix = type === 'recipes' ? 'r_' : (type === 'groups' ? 'm_' : '');
 
-    // QuarksJS ID pattern: 0-9, a-z, A-Z, then 10-19, 1a-1z, 1A-1Z, 20-29, 2a-2z, 2A-2Z, etc.
-    const sequence = [
-        // Single character sequences
-        ...Array.from({length: 10}, (_, i) => i.toString()),
-        ...Array.from({length: 26}, (_, i) => String.fromCharCode(97 + i)),
-        ...Array.from({length: 26}, (_, i) => String.fromCharCode(65 + i))
-    ];
-
-    // Try single characters first
-    for (const id of sequence) {
-        const fullId = prefix + id;
-        if (!existingSet.has(fullId)) {
-            return fullId;
-        }
+    console.log(type);
+    const expected = existingSet.size;
+    let hits = 0;
+    let x = 0;
+    let needle = '';
+    while(hits < expected &&  x < expected*2){
+        needle = prefix+getId(x);
+        if(existingSet.has(needle)){hits++;}
+        else{console.warn(`MISSING ${type}:`, x, needle);}
+        x++;
     }
+    if(hits < expected){console.warn("SOMETHING WRONG BOSSMAN", x, hits, expected);}
+    const next = prefix+getId(x);
+    console.log(`NEXT ${type}:`, next);
 
-    // Try compound IDs: 10-19, 1a-1z, 1A-1Z, 20-29, 2a-2z, 2A-2Z, etc.
-    for (let firstChar = 1; firstChar <= 9; firstChar++) {
-        // Numbers: 10, 11, 12, ..., 19, 20, 21, ..., 90, 91, ..., 99
-        for (let secondDigit = 0; secondDigit <= 9; secondDigit++) {
-            const id = firstChar.toString() + secondDigit.toString();
-            const fullId = prefix + id;
-            if (!existingSet.has(fullId)) {
-                return fullId;
-            }
-        }
-
-        // Lowercase letters: 1a, 1b, ..., 1z, 2a, 2b, ..., 9z
-        for (let secondChar = 0; secondChar < 26; secondChar++) {
-            const id = firstChar.toString() + String.fromCharCode(97 + secondChar);
-            const fullId = prefix + id;
-            if (!existingSet.has(fullId)) {
-                return fullId;
-            }
-        }
-
-        // Uppercase letters: 1A, 1B, ..., 1Z, 2A, 2B, ..., 9Z
-        for (let secondChar = 0; secondChar < 26; secondChar++) {
-            const id = firstChar.toString() + String.fromCharCode(65 + secondChar);
-            const fullId = prefix + id;
-            if (!existingSet.has(fullId)) {
-                return fullId;
-            }
-        }
-    }
-
-    // Fallback - should rarely be needed
-    return prefix + '7X';
+    return next;
 }
 
 // Auto-fill ID field with next available ID
@@ -184,7 +117,7 @@ function autoFillId(type) {
     const fieldMap = {
         'items': 'itemId',
         'recipes': 'recipeId',
-        'data': 'dataId'
+        'groups': 'groupId'
     };
 
     const fieldId = fieldMap[type];
@@ -202,13 +135,13 @@ function populateItemSelectors() {
             select.removeChild(select.lastChild);
         }
 
-        // Add known items
-        Object.keys(knownItems).forEach(id => {
+        // Add items
+        for(const [k,v] of Object.keys(items)) {
             const option = document.createElement('option');
-            option.value = id;
-            option.textContent = `${id} - ${knownItems[id]}`;
+            option.value = k;
+            option.textContent = v.n;
             select.appendChild(option);
-        });
+        };
     });
 }
 
@@ -231,17 +164,12 @@ function showTab(tabName) {
 
     // Load existing IDs dynamically based on active tab
     if (tabName === 'items') {
-        loadExistingItems();
         document.getElementById('itemId').placeholder = `Next: ${getNextAvailableId('items')}`;
     } else if (tabName === 'recipes') {
-        loadExistingItems(); // Need items for recipe dropdowns
-        loadExistingRecipes();
         document.getElementById('recipeId').placeholder = `Next: ${getNextAvailableId('recipes')}`;
-        populateItemSelectors(); // Update recipe dropdowns with fresh item data
-    } else if (tabName === 'data') {
-        loadExistingItems(); // Need items for data group children
-        loadExistingDataGroups();
-        document.getElementById('dataId').placeholder = `Next: ${getNextAvailableId('data')}`;
+        populateItemSelectors(); // Update recipe dropdowns with fresh items
+    } else if (tabName === 'group') {
+        document.getElementById('groupId').placeholder = `Next: ${getNextAvailableId('groups')}`;
     }
 }
 
@@ -266,7 +194,7 @@ function generateItem() {
     }
 
     // Check for duplicate ID
-    if (existingIds.items.has(id) || knownItems[id]) {
+    if (existingIds.items.has(id)) {
         alert(`Item ID '${id}' already exists! Try: ${getNextAvailableId('items')}`);
         return;
     }
@@ -280,8 +208,7 @@ function generateItem() {
     output.style.display = 'block';
     output.textContent = `// Add this to items.js in the items object:\n${itemCode}`;
 
-    // Add to known items and mark ID as used
-    knownItems[id] = name;
+    // mark ID as used
     existingIds.items.add(id);
     populateItemSelectors();
 
@@ -319,12 +246,13 @@ function createRecipeItemElement() {
 
     // Populate the new selector
     const select = div.querySelector('.item-selector');
-    Object.keys(knownItems).forEach(id => {
+    console.log(items);
+    for(const [k,v] of Object.entries(items)){
         const option = document.createElement('option');
-        option.value = id;
-        option.textContent = `${id} - ${knownItems[id]}`;
+        option.value = k;
+        option.textContent = v?.n;
         select.appendChild(option);
-    });
+    };
 
     return div;
 }
@@ -348,12 +276,12 @@ function createCalculatorItemElement() {
 
     // Populate the new selector
     const select = div.querySelector('.calculator-selector');
-    Object.keys(knownItems).forEach(id => {
+    for(const [k,v] of Object.entries(items)){
         const option = document.createElement('option');
-        option.value = id;
-        option.textContent = `${id} - ${knownItems[id]}`;
+        option.value = k;
+        option.textContent = v?.n;
         select.appendChild(option);
-    });
+    };
 
     return div;
 }
@@ -363,7 +291,7 @@ function calculateMass() {
     const calcItems = Array.from(document.getElementById('calculatorItems').childNodes);
     for(let item of calcItems){
         const id = item.querySelector('.calculator-selector').value;
-        const a = Object.values(items).find(x => x.id === id).m;
+        const a = items[id].m;
         const amount = Number(item.querySelector('.calculator-amount').value);
         console.log(a, amount);
 
@@ -410,9 +338,11 @@ function generateRecipe() {
 
     inputElements.forEach(element => {
         const itemId = element.querySelector('.item-selector').value;
+        console.log(itemId);
+        const itemName = Object.entries(items).find(([k,v]) => v.id === itemId)[0];
         const amount = parseInt(element.querySelector('.item-amount').value);
         if (itemId && amount > 0) {
-            inputItems.push({id: itemId, amount: amount});
+            inputItems.push({id: itemName, amount: amount});
         }
     });
 
@@ -423,9 +353,10 @@ function generateRecipe() {
 
     outputElements.forEach(element => {
         const itemId = element.querySelector('.item-selector').value;
+        const itemName = Object.entries(items).find(([k,v]) => v.id === itemId)[0];
         const amount = parseInt(element.querySelector('.item-amount').value);
         if (itemId && amount > 0) {
-            outputItems.push({id: itemId, amount: amount});
+            outputItems.push({id: itemName, amount: amount});
         }
     });
 
@@ -457,64 +388,58 @@ function clearRecipeForm() {
     // Reset to single input/output items
     const inputContainer = document.getElementById('inputItems');
     const outputContainer = document.getElementById('outputItems');
-
-    inputContainer.innerHTML = `
-    <div class="recipe-item">
-    <select class="item-selector"><option value="">Select item...</option></select>
-    <input type="number" placeholder="Amount" min="1" value="1" class="item-amount">
-    <button type="button" class="btn btn-danger" onclick="removeRecipeItem(this)">Remove</button>
-    </div>
-    `;
-
-    outputContainer.innerHTML = `
-    <div class="recipe-item">
-    <select class="item-selector"><option value="">Select item...</option></select>
-    <input type="number" placeholder="Amount" min="1" value="1" class="item-amount">
-    <button type="button" class="btn btn-danger" onclick="removeRecipeItem(this)">Remove</button>
-    </div>
-    `;
-
-    populateItemSelectors();
 }
 
 function addDataChild() {
-    const container = document.getElementById('dataChildren');
+    const container = document.getElementById('groupChildren');
     const div = document.createElement('div');
     div.className = 'recipe-item';
     div.innerHTML = `
-    <select class="data-child-selector">
+    <select class="group-child-selector">
     <option value="">Select item or group...</option>
     </select>
     <button type="button" class="btn btn-danger" onclick="removeRecipeItem(this)">Remove</button>
     `;
 
     // Add items and groups to selector
-    const select = div.querySelector('.data-child-selector');
-
+    const select = div.querySelector('.group-child-selector');
+    console.log(select);
     // Add items
     const itemGroup = document.createElement('optgroup');
     itemGroup.label = 'Items';
-    Object.keys(knownItems).forEach(id => {
+
+    for(const [k,v] of Object.entries(items)) {
         const option = document.createElement('option');
-        option.value = `items.${id}`;
-        option.textContent = `${id} - ${knownItems[id]}`;
+        option.value = k;
+        option.textContent = v.n;
         itemGroup.appendChild(option);
-    });
+    };
     select.appendChild(itemGroup);
+    // Add groups
+    const groupGroup = document.createElement('optgroup');
+    groupGroup.label = 'Groups';
+
+    groups.forEach(x=>{
+        const option = document.createElement('option');
+        option.value = x;
+        option.textContent = x;
+        groupGroup.appendChild(option);
+    });
+    select.appendChild(groupGroup);
 
     container.appendChild(div);
 }
 
 function generateDataGroup() {
-    let id = document.getElementById('dataId').value.trim();
-    const name = document.getElementById('dataName').value.trim();
-    const unlocked = document.getElementById('dataUnlocked').value === 'true';
-    const info = document.getElementById('dataInfo').value.trim();
+    let id = document.getElementById('groupId').value.trim();
+    const name = document.getElementById('groupName').value.trim();
+    const unlocked = document.getElementById('groupUnlocked').value === 'true';
+    const info = document.getElementById('groupInfo').value.trim();
 
     // Auto-populate ID if empty
     if (!id) {
-        id = getNextAvailableId('data');
-        document.getElementById('dataId').value = id;
+        id = getNextAvailableId('groups');
+        document.getElementById('groupId').value = id;
     }
 
     if (!name) {
@@ -523,17 +448,17 @@ function generateDataGroup() {
     }
 
     // Check for duplicate ID
-    if (existingIds.data.has(id)) {
-        alert(`Data Group ID '${id}' already exists! Try: ${getNextAvailableId('data')}`);
+    if (existingIds.groups.has(id)) {
+        alert(`Data Group ID '${id}' already exists! Try: ${getNextAvailableId('groups')}`);
         return;
     }
 
     // Collect children
     const children = [];
-    const childElements = document.querySelectorAll('#dataChildren .recipe-item');
+    const childElements = document.querySelectorAll('#groupChildren .recipe-item');
 
     childElements.forEach(element => {
-        const childValue = element.querySelector('.data-child-selector').value;
+        const childValue = element.querySelector('.group-child-selector').value;
         if (childValue) {
             children.push(childValue);
         }
@@ -554,39 +479,30 @@ function generateDataGroup() {
         childrenCode = children.join(',');
     }
 
-    const dataCode = `const ${id.replace('m_', '')} = {\n\tid:'${id}', n:'${name}', u:${unlocked}, c:[${childrenCode}],\n\tinfo: ${infoArray}\n};`;
+    const groupCode = `const ${id.replace('m_', '')} = {\n\tid:'${id}', n:'${name}', u:${unlocked}, c:[${childrenCode}],\n\tinfo: ${infoArray}\n};`;
 
     // Display output
-    const output = document.getElementById('dataOutput');
+    const output = document.getElementById('groupOutput');
     output.style.display = 'block';
-    output.textContent = `// Add this to data.js:\n${dataCode}`;
+    output.textContent = `// Add this to group.js:\n${groupCode}`;
 
     // Mark ID as used and update placeholder
-    existingIds.data.add(id);
-    document.getElementById('dataId').placeholder = `Next: ${getNextAvailableId('data')}`;
+    document.getElementById('groupId').placeholder = `Next: ${getNextAvailableId('groups')}`;
 }
 
 function clearDataForm() {
-    document.getElementById('dataForm').reset();
-    document.getElementById('dataOutput').style.display = 'none';
-
-    // Reset children
-    document.getElementById('dataChildren').innerHTML = `
-    <div class="recipe-item">
-    <select class="data-child-selector">
-    <option value="">Select item or group...</option>
-    </select>
-    <button type="button" class="btn btn-danger" onclick="removeRecipeItem(this)">Remove</button>
-    </div>
-    `;
+    document.getElementById('groupForm').reset();
+    document.getElementById('groupOutput').style.display = 'none';
 }
 
 // Initialize the tool
 document.addEventListener('DOMContentLoaded', function() {
-    initializeKnownItems();
-    // Load items for the default tab
     loadExistingItems();
+    loadExistingRecipes();
+    loadExistingDataGroups();
+    Object.keys(existingIds).forEach(x => getNextAvailableId(x));
+
     document.getElementById('itemId').placeholder = `Next: ${getNextAvailableId('items')}`;
     document.getElementById('recipeId').placeholder = `Next: ${getNextAvailableId('recipes')}`;
-    document.getElementById('dataId').placeholder = `Next: ${getNextAvailableId('data')}`;
+    document.getElementById('groupId').placeholder = `Next: ${getNextAvailableId('groups')}`;
 });

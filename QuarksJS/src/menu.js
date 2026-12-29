@@ -116,6 +116,7 @@ Menu.prototype.containsChild = function(input, parent = null, addHistory=true){
 	return null;
 }
 Menu.prototype.gotoNode = function(input, parent = null, addHistory=true){
+	hideGraph();
 	if(Object.keys(this.children ?? {}).includes(input)){
 		this.current = input;
 		this.children[this.current].current = null;
@@ -267,84 +268,55 @@ Menu.prototype.updateResults = function(input){
 
 Menu.prototype.renderDiscover = function(parent){
 
-	const top = createUIElement({parent:parent, cssClasses:['center', 'filterWrapperDiscover', 'flex'] });
+	const top = createUIElement({parent:parent, cssClasses:['center', 'filterWrapperDiscover'] });
 
-	const filter = createUIElement({parent:top});
+	const w = createUIElement({parent:parent, cssClasses:['discover', 'center']});
+
+	const bags = createUIElement({parent:w, id:'discovery_bags', cssClasses:['discoverCol', 'discoverBlock']});
+
+	const filter = createUIElement({parent:bags});
 	const f0 = createUIElement({parent:filter});
 	const f1 = createUIElement({parent:filter, style:{textAlign:'left'}});
-	
+
 	game.settings.content.d.s = createUIElement({type:'input', parent:createUIElement({type:'label', parent:f0, textContent:'Filter: '}), attr:{type:'search',tabindex:'0'}});
 	addUIEventListener(game.settings.content.d.s, (e) => {
-		game.settings.d.s = game.settings.content.d.s.value.toLowerCase(); 
+		game.settings.d.s = game.settings.content.d.s.value.toLowerCase();
 		game.inventory.update();
-		}, 'keyup');
+	}, 'keyup');
 	game.settings.content.d.s.value = game.settings.d.s;
-	
-	game.settings.content.d.o = createUIElement({type:'input', parent:createUIElement({type:'label', parent:f1, textContent:'Filter items below limit: '}), 
-		title:'Filter below limit', attr:{type:'checkbox'}, style:{float:'left'},
-		onclick:(e) => {
-			game.settings.d.o = !game.settings.d.o;
-			game.inventory.update();
-		}});
+
+	game.settings.content.d.o = createUIElement({type:'input', parent:createUIElement({type:'label', parent:f1, textContent:'Filter items below limit: '}),
+												title:'Filter below limit', attr:{type:'checkbox'}, style:{float:'left'},
+												onclick:(e) => {
+													game.settings.d.o = !game.settings.d.o;
+													game.inventory.update();
+												}});
 	game.settings.content.d.o.checked = game.settings.d.o;
 	game.settings.content.d.l = createUIElement({type:'input', parent:f1, attr:{type:'number', min:0, max:1000000000000, value:1}, style:{width:'50px'},
-		onchange: (e) => { 
-			game.settings.d.l = e.target.value;
-			game.inventory.update();
-		}});
+												onchange: (e) => {
+													game.settings.d.l = e.target.value;
+													game.inventory.update();
+												}});
 	game.settings.content.d.l.value = game.settings.d.l;
 
 	const hint = createUIElement({parent:top, cssClasses:['hintZone']});
 	game.dContent.btnHint = createUIElement({type:'button', textContent:'Get Recipe', parent:hint, cssClasses:game.dinterval?['hide']:[], style:{marginLeft:'15px'},
-		onclick:()=> getDiscoverHint()
-		});
+											onclick:()=> getDiscoverHint()
+	});
 	createInfoElement({parent: hint, title:'Click "Get Recipe" to search for a discoverable recipe. Click the (+>) button to try to populate the Object Scanner.'});
 	const houtText = game.discoverHint.map(x => x.f.n).join();
 	game.dContent.hout = createUIElement({type:'span',parent:hint,textContent:houtText});
 	game.dContent.hadd = createUIElement({type:'button', textContent:'+>', parent:hint, cssClasses:game.dinterval?['circleButton']:['circleButton','hide'], style:{marginLeft:'15px'},
-		onclick:()=> {
-			game.mm.length = 0;
-			game.discoverHint.forEach(x=>{
-				if(game.mm.includes(x)){return;}
-				if(x.a<1) { makeToast(`Unable to add ${x.f.n} {${x.f.s}} to the Object Scanner. You must have at least one in inventory.`);}
-				else{ game.mm.push(x); }
-			})
-			game.menu.updateMM();
-		}});
-	
+										 onclick:()=> {
+											 game.mm.length = 0;
+											 game.discoverHint.forEach(x=>{
+												 if(game.mm.includes(x)){return;}
+												 if(x.a<1) { makeToast(`Unable to add ${x.f.n} {${x.f.s}} to the Object Scanner. You must have at least one in inventory.`);}
+												 else{ game.mm.push(x); }
+											 })
+											 game.menu.updateMM();
+										 }});
 
-	const scan = createUIElement({parent:top});
-	game.dContent.btnScan = createUIElement({type:'button', textContent:'Scan', parent:scan,
-		onclick:()=>{
-			const results = findLockedFlavorsByComponents(game.mm.map(x => x.f));
-			const scannable = results.filter(x => x.o.every(y => y.inv.m.i <= game.osl))
-
-			game.mm.length = 0;
-			if(!scannable.length){
-				this.updateResults(['No new items discovered']);
-				return;
-			}
-
-			const unlocked = [];
-			scannable.forEach(x => {
-				x.o.forEach(o => {
-					o.inv.unlock();
-					if(!isUnlocked(o.inv.f.n) && !unlocked.some(x => x === o.inv.f.n)){
-						unlocked.push(o.inv.f.n);
-					}
-				})
-			});
-			
-			if(unlocked.length === 1){ unlocked.unshift('New Item Discovered:'); }
-			else{ unlocked.unshift('New Items Discovered:'); }
-			this.updateResults(unlocked);
-		}});
-	const scannerMagnitude = Object.values(MassUnits).find(x => x.i === game.osl);
-	createInfoElement({parent: scan, title: `After adding items to the Object Scanner click the "Scan" button to search for any recipes that match the added items. It will currently find transmutation recipes with outputs of magnitude ${scannerMagnitude.n} or less.`});
-	
-	const w = createUIElement({parent:parent, cssClasses:['discover', 'center']});
-
-	const bags = createUIElement({parent:w, id:'discovery_bags', cssClasses:['discoverCol', 'discoverLeft']});
 	game.inventory.renderDiscover(bags);
 	
 	const mi = Object.values(game.inventory.children).filter(x => x.m.i === game.osl).sort((a,b) => a.f.m.compare(b.f.m));
@@ -380,7 +352,38 @@ Menu.prototype.renderDiscover = function(parent){
 		});
 	}
 
-	const objectScanner = createUIElement({parent: w, cssClasses:['discoverCol', 'discoverRight']});
+	const objectScanner = createUIElement({parent: w, cssClasses:['discoverCol', 'discoverBlock']});
+
+	const scan = createUIElement({parent:objectScanner});
+	game.dContent.btnScan = createUIElement({type:'button', textContent:'Scan', parent:scan,
+		onclick:()=>{
+			const results = findLockedFlavorsByComponents(game.mm.map(x => x.f));
+			const scannable = results.filter(x => x.o.every(y => y.inv.m.i <= game.osl))
+
+			game.mm.length = 0;
+			if(!scannable.length){
+				this.updateResults(['No new items discovered']);
+				return;
+			}
+
+			const unlocked = [];
+			scannable.forEach(x => {
+				x.o.forEach(o => {
+					o.inv.unlock();
+					if(!isUnlocked(o.inv.f.n) && !unlocked.some(x => x === o.inv.f.n)){
+						unlocked.push(o.inv.f.n);
+					}
+				})
+			});
+
+			if(unlocked.length === 1){ unlocked.unshift('New Item Discovered:'); }
+			else{ unlocked.unshift('New Items Discovered:'); }
+			this.updateResults(unlocked);
+		}});
+	const scannerMagnitude = Object.values(MassUnits).find(x => x.i === game.osl);
+	createInfoElement({parent: scan, title: `After adding items to the Object Scanner click the "Scan" button to search for any recipes that match the added items. It will currently find transmutation recipes with outputs of magnitude ${scannerMagnitude.n} or smaller.`});
+
+
 	createUIElement({type:'h3', parent:objectScanner, textContent:`Object Scanner (Lvl:${game.osl})`});
 	game.dContent.mm = createUIElement({parent: objectScanner, cssClasses:['objectScanner']});
 	this.updateMM();
@@ -582,32 +585,41 @@ Menu.prototype.renderHelp = function(parent){
 }
 
 Menu.prototype.renderSettings = function(parent){
-	const h = createUIElement({parent:parent, cssClasses:['settingsRow']});
-	game.settings.content.s.h = createUIElement({type:'input', parent:createUIElement({type:'label', parent:h, textContent:'Show Introduction Hints with a green border'}), 
-		title:'Toggle Introduction Hints', attr:{type:'checkbox'},
+	const settingsTop = createUIElement({parent:parent, cssClasses:['settingsWrapper']});
+	const h = createUIElement({parent:settingsTop, cssClasses:['settingsRow']});
+	const hw = createUIElement({type:'div', parent:h});
+	game.settings.content.s.h = createUIElement({type:'input', parent:hw,
+		title:'Toggle Introduction Hints', attr:{type:'checkbox'}, id:'settingsToggleHints',
 		onclick:() => toggleSetting('h')});
 	game.settings.content.s.h.checked = game.settings.h;
+	createUIElement({type:'label', attr:{for:'settingsToggleHints'}, parent:h, textContent:'Show Introduction Hints with a green border'});
 
-	const i = createUIElement({parent:parent, cssClasses:['settingsRow']});
-	game.settings.content.s.i = createUIElement({type:'input', parent:createUIElement({type:'label', parent:i, textContent:'Show Flavor text and bonus info'}), 
-		title:'Toggle Info Snippets', attr:{type:'checkbox'},
+	const i = createUIElement({parent:settingsTop, cssClasses:['settingsRow']});
+	const iw = createUIElement({type:'div', parent:i});
+	game.settings.content.s.i = createUIElement({type:'input', parent:iw,
+		title:'Toggle Info Snippets', attr:{type:'checkbox'}, id:'settingsToggleInfo',
 		onclick:() => toggleSetting('i')});
 	game.settings.content.s.i.checked = game.settings.i;
+	createUIElement({type:'label', attr:{for:'settingsToggleInfo'}, parent:i, textContent:'Show Flavor text and bonus info'});
 
-	const u = createUIElement({parent:parent, cssClasses:['settingsRow']});
-	game.settings.content.s.u = createUIElement({type:'input', parent:createUIElement({type:'label', parent:u, textContent:'Show Used-In Spoiler Warning'}), 
-		title:'Show Used-In Warning',attr:{type:'checkbox'},
+	const u = createUIElement({parent:settingsTop, cssClasses:['settingsRow']});
+	const uw = createUIElement({type:'div', parent:u});
+	game.settings.content.s.u = createUIElement({type:'input', parent:uw,
+		title:'Show Used-In Warning',attr:{type:'checkbox'}, id:'settingsShowUsedInWarning',
 		onclick:() => toggleSetting('u')});
 	game.settings.content.s.u.checked = game.settings.u;
+	createUIElement({type:'label', attr:{for:'settingsShowUsedInWarning'}, parent:u, textContent:'Show Used-In Spoiler Warning'});
 
-	const c = createUIElement({parent:parent, cssClasses:['settingsRow']});
-	game.settings.content.s.c = createUIElement({type:'input', parent:createUIElement({type:'label', parent:c, textContent:'Cheater Mode'}),
-		title:'Cheater Mode', attr:{type:'checkbox'},
+	const c = createUIElement({parent:settingsTop, cssClasses:['settingsRow']});
+	const cw = createUIElement({type:'div', parent:c});
+	game.settings.content.s.c = createUIElement({type:'input', parent:cw,
+		title:'Cheater Mode', attr:{type:'checkbox'}, id:'toggleCheaterMode',
 		onclick:() => toggleSetting('c')});
 	game.settings.content.s.c.checked = game.settings.c;
+	createUIElement({type:'label', attr:{for:'toggleCheaterMode'}, parent:c, textContent:'Cheater Mode'});
 	createInfoElement({parent: c, title: 'When this is enabled transmuters no longer use items when transmuting items.'});
 
-	const nb = createUIElement({parent:parent, cssClasses:['settingsRow']});
+	const nb = createUIElement({parent:settingsTop, cssClasses:['settingsRow']});
 	const nbOptions = [{i:2,n:'Binary'},{i:3,n:'Ternary'},{i:4,n:'Quaternary'},
         {i:5,n:'Quinary'},{i:6,n:'Senary'},{i:7,n:'Septenary'},{i:8,n:'Octal'},
         {i:9,n:'Nonary'},{i:10,n:'Decimal'},{i:12,n:'Dozenal'},{i:16,n:'Hexadecimal'},
@@ -618,21 +630,20 @@ Menu.prototype.renderSettings = function(parent){
 	nbOptions.forEach((x) => { createUIElement({type:'option', parent:game.settings.content.s.n.b, attr:{value:x.i, label:x.n}}); }); 
 	game.settings.content.s.n.b.value = game.settings.n.b;
 
-	const ns = createUIElement({parent:parent, cssClasses:['settingsRow']});
+	const ns = createUIElement({parent:settingsTop, cssClasses:['settingsRow']});
 	game.settings.content.s.n.s = createUIElement({type:'input', parent:createUIElement({type:'label', parent:ns, textContent:'Significant Digits: '}),
 		onchange:() => toggleSetting('ns'), attr:{type:'number', min:3, max:15, value:6}
 	});
 	createInfoElement({parent:ns, title:'Adjusts how many digits to display for each number. Doesn\'t effect hardcoded help values or number inputs.'});
 	game.settings.content.s.n.s.value = game.settings.n.s;
 	
-	const ne = createUIElement({parent:parent, cssClasses:['settingsRow']});
+	const ne = createUIElement({parent:settingsTop, cssClasses:['settingsRow']});
 	game.settings.content.s.e = createUIElement({type:'input', parent:createUIElement({type:'label', parent:ne, textContent:'Enhancement Scaling: '}),
 		onchange:() => toggleSetting('e'), attr:{type:'number', min:0, max:1024, value:12}
 	});
 	createInfoElement({parent:ne, title:'Larger number = larger TMB. Check Help > Enhance for more details. Check the Enhance tab for the current bonus.' });
 	game.settings.content.s.e.value = game.settings.e;
 	
-	createUIElement({type: 'hr', parent: parent});
 
 	const l = createUIElement({parent: parent, cssClasses:['settingsRow','pointer'], onclick:()=>{save(); this.route();}})
 	createUIElement({type: 'span', parent:l, title:'Click to save', textContent:'Last save at: '});

@@ -185,7 +185,7 @@ Enhancements.prototype.render = function(parent){
 	createUIElement({parent:head, cssClasses:['cell', 'help'], textContent:'Need', title:'Amount needed to upgrade this enhancement'});
 
 	const rowM = createUIElement({parent: wrapper, cssClasses:['row']});
-	const rowG = createUIElement({parent: wrapper, cssClasses:['row']});
+	const rowG = createUIElement({parent: wrapper, cssClasses:['altRow']});
 	const rowD = createUIElement({parent: wrapper, cssClasses:['row']});
 	
 	this.content.g.b = createUIElement({type:'button', parent:rowG, cssClasses:['circleButton', 'cell'], textContent:'++', onclick:() => this.buyG() });

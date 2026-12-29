@@ -6,6 +6,8 @@
 	--bg4: #00328877;
 	--bg5: #222222;
 	--bg6: #091233;
+	--bg7: #22222299;
+	--bg8: #000822;
 	--c0: #FFFFFF;
 	--c1: #AAAAAA;
 	--c2: #555555;
@@ -17,7 +19,6 @@
 
 body{
 	background-color: var(--bg0);
-	min-width: 800px;
 	color: var(--c1);
 	font-family: monospace;
 	text-align:center;
@@ -80,6 +81,19 @@ hr {
 ::backdrop {
 	background-color: var(--bg5);
 	opacity: .5;
+}
+
+.floatRight{
+	float:right;
+}
+
+.nowrap{
+	white-space:nowrap;
+}
+
+.transmuterInputAmountSpacer{
+	margin: 0 10px;
+	display: inline-block;
 }
 
 .gameWrapper{
@@ -149,14 +163,14 @@ hr {
 }
 
 .center{
-	min-width: 600px;
+	min-width: 400px;
 	margin:auto;
-	max-width: 1000px
-
 }
 
 .menuButtons{
 	flex: 0 0;
+	margin: auto;
+	width: 70vw;
 }
 
 .menuContentWrapper{
@@ -169,7 +183,6 @@ hr {
 	border-top: solid 1px var(--bg1);
 	width:100%;
 	flex:1 1 auto;
-	min-width:800px;
 }
 
 .title{
@@ -202,6 +215,11 @@ hr {
 
 .row{
 	display: table-row;
+}
+
+.altRow{
+	display: table-row;
+	background-color: var(--bg4);
 }
 
 .cell{
@@ -268,6 +286,13 @@ hr {
 	border: solid 1px var(--c1);
 	border-radius:50%;
 	background-color: var(--bg1);
+}
+
+.graphBtn{
+	height: 25px;
+	width: 25px;
+	font-size: 18px;
+	margin: 0;
 }
 
 .goto{
@@ -344,11 +369,22 @@ hr {
 }
 
 
-.settingsRow{
-	text-align:left;
-	padding-left:25%;
-	margin:5px;
+.settingsWrapper{
+	border-bottom: solid 1px var(--c4);
+	display: table;
 }
+
+.settingsWrapper>div:nth-of-type(odd) {
+	background-color: var(--bg4);
+}
+.settingsRow{
+	display: table-row;
+	text-align:left;
+	padding-left:5%;
+	margin:15px;
+	white-space:no-wrap;
+}
+
 
 .clockProgress{
 	position:fixed;
@@ -402,21 +438,13 @@ hr {
 }
 
 .discover{
-	max-height: calc(100vh - 290px);
-	overflow-y:auto;
-	display:table;
+	display:flex;
+	flex-wrap:wrap;
+	justify-content: space-around;
 }
 
-.discoverLeft{
-	margin-left:10px;
-	width: 300px;
-	border-right:solid 1px var(--c4);
-}
-
-.discoverRight{
-	margin-right:10px;
-	width: 300px;
-	border-left:solid 1px var(--c4);
+.discoverBlock{
+	border-top:solid 1px var(--c4);
 }
 
 .objectScanner{
@@ -475,7 +503,7 @@ hr {
 }
 
 .discoverContainer{
-	max-height: calc(100vh - 400px);
+	max-height: calc(100vh - 200px);
 	overflow-y:auto;
 	min-width:175px;
 }
@@ -498,6 +526,7 @@ hr {
 
 .help{
 	cursor:help;
+	font-size:12px;
 }
 
 .i{
@@ -549,6 +578,49 @@ hr {
 
 }
 
+.fullModalWrapper{
+	width: 100vw;
+	height: 100vh;
+	background-color: var(--bg7);
+	position: fixed;
+	top:0;
+	left:0;
+}
+
+.tooltipText{
+	position: fixed;
+	display: block;
+	padding: 15px;
+	border: solid 2px var(--c1);
+	background-color: var(--bg1);
+	left: 20vw;
+	width: 60vw;
+}
+
+.graphRecipe{
+	border: solid 2px var(--c4);
+	position:fixed;
+	bottom:0;
+	left: 10px;
+	background-color: var(--bg8);
+}
+
+.graphControlsWrapper{
+	background-color: var(--bg0);
+	border: solid 1px var(--c1);
+	height: 50px;
+}
+
+.graphArea{
+	background-color: var(--bg0);
+	border: solid 1px var(--c1);
+	width: 95vw;
+	height: calc(95vh - 50px);
+	margin: auto;
+	overflow: auto;
+	touch-action: none;
+}
+
 .contextHelpWrapper{
 	width: 40px;
 	height: 40px;
@@ -557,7 +629,7 @@ hr {
 	background-color: var(--bg1);
 	position: fixed;
 	right: 50px;
-	top: 35px;
+	top: 50px;
 }
 .contextHelp{
 	transform: rotate(-45deg);

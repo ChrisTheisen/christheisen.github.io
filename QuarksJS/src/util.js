@@ -64,13 +64,64 @@ function createUIElement({type='div', id=null, parent=null, cssClasses=[], style
 	return e;
 }
 function createInfoElement({title=null, parent=null}){
-	return createUIElement({type: 'span', parent: parent, title:title, cssClasses:['help', 'i'], textContent:'i' });
+	const output = createUIElement({type: 'span', parent: parent, cssClasses:['help', 'i'], textContent:'i' });
+	const ttw = document.getElementById('tooltipWrapper');
+	const ttt = document.getElementById('tooltipText');
+	output.addEventListener('click', () => {
+		const iRect = output.getBoundingClientRect();
+		ttw.classList.toggle('hide');
+
+		setElementText(ttt, title);
+		tttRect = ttt.getBoundingClientRect();
+		ttt.style.top=`${Math.max(10, iRect.top - tttRect.height - 10)}px`;
+	});
+	return output;
+}
+function hideInfo(){
+	const ttw = document.getElementById('tooltipWrapper');
+	ttw.classList.add('hide');
+}
+function hideRecipe(e){
+	const grw = document.getElementById('graphRecipeWrapper');
+	grw.classList.add('hide');
 }
 
 function addUIEventListener(element, func, event='click'){
 	if(element === null || func === null){ return; }
 	
 	element.addEventListener(event, func);
+}
+
+function enableAreaDragScroll(area) {
+	let isDown = false, pid = null, x = 0, y = 0, l = 0, t = 0;
+
+	area.addEventListener('pointerdown', (e) => {
+		if (e.pointerType === 'mouse' && e.button !== 0) return;
+		if (e.target.closest('circle, rect, text')) return;
+
+		isDown = true;
+		pid = e.pointerId;
+		x = e.clientX;
+		y = e.clientY;
+		l = area.scrollLeft;
+		t = area.scrollTop;
+		area.setPointerCapture(pid);
+	});
+
+	area.addEventListener('pointermove', (e) => {
+		if (!isDown || e.pointerId !== pid) return;
+		area.scrollLeft = l - (e.clientX - x);
+		area.scrollTop = t - (e.clientY - y);
+	});
+
+	const up = (e) => {
+		if (!isDown || e.pointerId !== pid) return;
+		isDown = false;
+		if (area.hasPointerCapture(pid)) area.releasePointerCapture(pid);
+	};
+
+	area.addEventListener('pointerup', up);
+	area.addEventListener('pointercancel', up);
 }
 
 function makeToast(input, duration=30){

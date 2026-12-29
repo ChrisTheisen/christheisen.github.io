@@ -45,19 +45,20 @@ Transmuter.prototype.renderInputItem = function(parent, input){
 	formatItemSymbols(input.inv.f, createUIElement({parent:parent, cssClasses:['cell']}));
 
 	const ow = createUIElement({parent:parent, cssClasses:['cell']});
-	const cssCW = (input.a && !input.b.isZero()) ? ['componentWrapper'] : [];
-	const cw = createUIElement({parent:ow, cssClasses:cssCW});
+	const cw = createUIElement({parent:ow, cssClasses:['componentWrapper', 'nowrap']});
 
 	if(input.a){
 		const own = createUIElement({parent:cw, textContent:input.inv.a, cssClasses:['componentAmount']});
-		createUIElement({parent:cw, textContent:` / ${formatNumberFromSettings(input.a)}`, cssClasses:['componentAmount']});
+		createUIElement({parent:cw, textContent:`/`, cssClasses:['transmuterInputAmountSpacer']});
+		createUIElement({parent:cw, textContent:formatNumberFromSettings(input.a), cssClasses:['componentAmount']});
+
 		input.inv.content.a.push(own);
 	}
 	
 	if(!input.b.isZero()){
 		const aw = createUIElement({parent:cw, cssClasses:['flex']});
 		input.inv.b.content.s = createUIElement({parent:aw, textContent: input.inv.b.toString()});
-		createUIElement({parent:aw, textContent:' / ', cssClasses:[] });
+		createUIElement({parent:aw, textContent:'/', cssClasses:['transmuterInputAmountSpacer'] });
 		input.b.content.s = createUIElement({parent:aw, textContent: input.b.toString()});
 	}
 	this.content.i[input.inv.f.id] = cw;
