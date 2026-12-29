@@ -92,6 +92,38 @@ function addUIEventListener(element, func, event='click'){
 	element.addEventListener(event, func);
 }
 
+function enableAreaDragScroll(area) {
+	let isDown = false, pid = null, x = 0, y = 0, l = 0, t = 0;
+
+	area.addEventListener('pointerdown', (e) => {
+		if (e.pointerType === 'mouse' && e.button !== 0) return;
+		if (e.target.closest('circle, rect, text')) return;
+
+		isDown = true;
+		pid = e.pointerId;
+		x = e.clientX;
+		y = e.clientY;
+		l = area.scrollLeft;
+		t = area.scrollTop;
+		area.setPointerCapture(pid);
+	});
+
+	area.addEventListener('pointermove', (e) => {
+		if (!isDown || e.pointerId !== pid) return;
+		area.scrollLeft = l - (e.clientX - x);
+		area.scrollTop = t - (e.clientY - y);
+	});
+
+	const up = (e) => {
+		if (!isDown || e.pointerId !== pid) return;
+		isDown = false;
+		if (area.hasPointerCapture(pid)) area.releasePointerCapture(pid);
+	};
+
+	area.addEventListener('pointerup', up);
+	area.addEventListener('pointercancel', up);
+}
+
 function makeToast(input, duration=30){
 	const maxToast = Math.max(-1,...Array.from(document.getElementsByClassName('toast')).map(x => Number(x.id.replace('TOAST_',''))))+1;
 	const id = `TOAST_${maxToast}`;

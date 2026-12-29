@@ -116,6 +116,7 @@ Menu.prototype.containsChild = function(input, parent = null, addHistory=true){
 	return null;
 }
 Menu.prototype.gotoNode = function(input, parent = null, addHistory=true){
+	hideGraph();
 	if(Object.keys(this.children ?? {}).includes(input)){
 		this.current = input;
 		this.children[this.current].current = null;

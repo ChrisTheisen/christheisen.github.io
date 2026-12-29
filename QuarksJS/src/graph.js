@@ -23,9 +23,10 @@ function graph(itemID){
     if(!itemID){return;}
 
     this.svg = getUIElement('graph');
-    this.up = Number(getUIElement('graphUp').value);
-    this.down = Number(getUIElement('graphDown').value);
+    this.up = 0;
+    this.down = 0;
     this.rows = this.up + this.down + 1;
+    this.showLocked = false;
 
     this.item = game.inventory.children[itemID];
     this.init();
@@ -46,6 +47,7 @@ graph.prototype.init = function(){
 
     this.up = Number(getUIElement('graphUp').value);
     this.down = getUIElement('graphDown').checked ? 1 : 0;
+    this.showLocked = getUIElement('graphLocked').checked;
 
     this.sources.push({t:this.up, items:[{id:this.item.f.id, r:null}] });
     this.getUp(this.item, this.up-1);
@@ -72,7 +74,6 @@ graph.prototype.init = function(){
 
     const maxItems = Math.max(...this.sources.map(x => x.items.length));
     this.canvasW = Math.max(1000, maxItems * 400);
-    this.createRect(0, 0, this.canvasW, 1000, '#333333');
     const scale = this.svg.getBoundingClientRect().height / 1000;
 
     this.svg.setAttribute('width', this.canvasW * scale);
@@ -123,11 +124,13 @@ graph.prototype.drawRecipes = function(){
 graph.prototype.drawRowRecipes = function(row){
     //we are just looking at arrows down
     if(row.t === 0){return;}
-    const total = row.items.reduce((o, c) => o + game.inventory.children[c.id].g?.length, 0);
+
+    const total = row.items.reduce((o, c) => o + (game.inventory.children[c.id].g.filter(x => this.showLocked || x.i.every(y => y.inv.f.u))).length, 0);
     let c = 1;
     row.items.forEach(i => {
        const inv = game.inventory.children[i.id];
        inv.g.forEach(g => {
+           if(!this.showLocked && !g.i.every(x=>x.inv.f.u)){return;}
            this.drawRowRecipe(row, total, c++, g);
        });
     });
@@ -175,6 +178,8 @@ graph.prototype.drawRowRecipe = function(row, max, c, recipe){
         t.update();
         t.i.forEach(x=>x.inv.update());
         t.o.forEach(x=>x.inv.update());
+
+        console.log(t);
 
         grw.classList.remove('hide');
     });
@@ -254,9 +259,11 @@ graph.prototype.getUp = function(item, t){
 
     item.g.forEach(g => {
         g.i.forEach(i => {
-            if(!row.items.some(x => x.id === i.inv.f.id)){
-                row.items.push({id: i.inv.f.id, r:null});
-                this.getUp(i.inv, t-1);
+            if(this.showLocked || i.inv.f.u){
+                if(!row.items.some(x => x.id === i.inv.f.id)){
+                    row.items.push({id: i.inv.f.id, r:null});
+                    this.getUp(i.inv, t-1);
+                }
             }
         });
     });
@@ -271,8 +278,11 @@ graph.prototype.getDown = function(item, t){
 
     item.i.forEach(g => {
         g.o.forEach(i => {
-            if(!row.items.some(x => x.id === i.inv.f.id)){
-                row.items.push({id: i.inv.f.id, r:null});
+            if(this.showLocked || i.inv.f.u){
+                console.log(i);
+                if(!row.items.some(x => x.id === i.inv.f.id)){
+                    row.items.push({id: i.inv.f.id, r:null});
+                }
             }
         });
     });

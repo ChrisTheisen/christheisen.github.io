@@ -87,6 +87,15 @@ hr {
 	float:right;
 }
 
+.nowrap{
+	white-space:nowrap;
+}
+
+.transmuterInputAmountSpacer{
+	margin: 0 10px;
+	display: inline-block;
+}
+
 .gameWrapper{
 	max-width: 1200px;
 	margin: auto;
@@ -609,6 +618,7 @@ hr {
 	height: calc(95vh - 50px);
 	margin: auto;
 	overflow: auto;
+	touch-action: none;
 }
 
 .contextHelpWrapper{

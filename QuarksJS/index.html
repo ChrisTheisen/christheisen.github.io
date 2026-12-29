@@ -61,9 +61,9 @@
 		</div>
 		<div id='graphWrapper' class='hide fullModalWrapper'>
 			<div id='graphControlsWrapper' class='graphControlsWrapper'>
-				<label>Levels Up</label><input id='graphUp' type='number' min='2' max='6' value='2'/>
-				<label>Show Down</label><input id='graphDown' type='checkbox'/>
-				<button onclick='updateGraph();'>Update Graph</button>
+				<label for='graphUp'>Levels Up</label><input id='graphUp' type='number' min='1' max='4' value='2' onchange='updateGraph();'/>
+				<label for='graphDown'>Show Down</label><input id='graphDown' type='checkbox' onchange='updateGraph();'/>
+				<label for='graphLocked'>Include Locked Items</label><input id='graphLocked' type='checkbox' onchange='updateGraph();'/>
 				<button onclick='hideGraph();'>X</button>
 			</div>
 

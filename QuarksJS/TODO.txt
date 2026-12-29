@@ -11,14 +11,6 @@ Bugs:
 
 
 TODO:
-	Create a map of item
-		Since AMT: # is always in the same spot for multiple the text overlaps
-			Figure out a way to shift. (ask AI)
-				Possibly mid, -1, +1, -2, +2 positions.
-				Still won't fix when 5+ to/from single item.
-					Possibly group by Amt: #?
-						More complicated but would reduce issues.
-
 
 
 

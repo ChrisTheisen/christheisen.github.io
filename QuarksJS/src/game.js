@@ -270,6 +270,9 @@ Game.prototype.intro = function(){
 function buildUI(){
 	const root = getUIElement('nav');
 	game.menu = new Menu(null, root, tabs);
+
+	const area = getUIElement('graphArea');
+	enableAreaDragScroll(area);
 }
 
 function startGame(){
@@ -336,8 +339,6 @@ function startWelcome(){
 }
 
 function begin(){
-
-	
 	// Add animation class to trigger the effect
 	const btn = getUIElement('btnWelcome')
 	btn.classList.add('btnWelcome-animate');
