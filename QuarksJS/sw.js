@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quarks-cache-v0.3';
+const CACHE_NAME = 'quarks-cache-v0.4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS_TO_CACHE = [
   './icon-512.png',
   './src/numbers.js',
   './src/amount.js',
+  './src/graph.js',
   './src/items.js',
   './src/recipes.js',
   './src/data.js',
